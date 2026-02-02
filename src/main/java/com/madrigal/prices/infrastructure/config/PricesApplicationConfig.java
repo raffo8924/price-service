@@ -9,7 +9,6 @@ import com.madrigal.prices.domain.service.PriceSelectionPolicy;
 import com.madrigal.prices.infrastructure.persistence.repository.PriceJpaRepository;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.data.jpa.repository.JpaRepository;
 
 @Configuration
 public class PricesApplicationConfig {

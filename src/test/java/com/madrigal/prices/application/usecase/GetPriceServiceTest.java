@@ -3,6 +3,7 @@ package com.madrigal.prices.application.usecase;
 import com.madrigal.prices.application.dto.GetPriceFilter;
 import com.madrigal.prices.application.dto.PriceResult;
 import com.madrigal.prices.application.port.out.PriceRepositoryPort;
+import com.madrigal.prices.domain.exception.InvalidGetPriceFilterException;
 import com.madrigal.prices.domain.exception.PriceNotFoundException;
 import com.madrigal.prices.domain.model.Price;
 import com.madrigal.prices.domain.service.PriceSelectionPolicy;
@@ -15,6 +16,10 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 
+import static com.madrigal.prices.application.constans.GetPriceValidationMessages.APPLICATION_DATE_REQUIRED;
+import static com.madrigal.prices.application.constans.GetPriceValidationMessages.BRAND_ID_REQUIRED;
+import static com.madrigal.prices.application.constans.GetPriceValidationMessages.FILTER_REQUIRED;
+import static com.madrigal.prices.application.constans.GetPriceValidationMessages.PRODUCT_ID_REQUIRED;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
@@ -100,6 +105,73 @@ class GetPriceServiceTest {
                 .thenReturn(List.of());
 
         assertThrows(PriceNotFoundException.class, () -> service.execute(filter));
+    }
+
+    @Test
+    void throws_invalid_get_price_filter_exception_when_brand_id_is_null() {
+        PriceRepositoryPort repository = mock(PriceRepositoryPort.class);
+        PriceSelectionPolicy policy = new PriceSelectionPolicy();
+        GetPriceService service = new GetPriceService(repository, policy);
+
+        GetPriceFilter filter = new GetPriceFilter(null, 35455L, java.time.LocalDateTime.now());
+
+        InvalidGetPriceFilterException ex = assertThrows(
+                InvalidGetPriceFilterException.class,
+                () -> service.execute(filter)
+        );
+
+        assertEquals(BRAND_ID_REQUIRED, ex.getMessage());
+        verifyNoInteractions(repository);
+    }
+
+    @Test
+    void throws_invalid_get_price_filter_exception_when_product_id_is_null() {
+        PriceRepositoryPort repository = mock(PriceRepositoryPort.class);
+        PriceSelectionPolicy policy = new PriceSelectionPolicy();
+        GetPriceService service = new GetPriceService(repository, policy);
+
+        GetPriceFilter filter = new GetPriceFilter(1L, null, java.time.LocalDateTime.now());
+
+        InvalidGetPriceFilterException ex = assertThrows(
+                InvalidGetPriceFilterException.class,
+                () -> service.execute(filter)
+        );
+
+        assertEquals(PRODUCT_ID_REQUIRED, ex.getMessage());
+        verifyNoInteractions(repository);
+    }
+
+    @Test
+    void throws_invalid_get_price_filter_exception_when_application_date_is_null() {
+        PriceRepositoryPort repository = mock(PriceRepositoryPort.class);
+        PriceSelectionPolicy policy = new PriceSelectionPolicy();
+        GetPriceService service = new GetPriceService(repository, policy);
+
+        GetPriceFilter filter = new GetPriceFilter(1L, 35455L, null);
+
+        InvalidGetPriceFilterException ex = assertThrows(
+                InvalidGetPriceFilterException.class,
+                () -> service.execute(filter)
+        );
+
+        assertEquals(APPLICATION_DATE_REQUIRED, ex.getMessage());
+        verifyNoInteractions(repository);
+    }
+
+    @Test
+    void throws_null_pointer_exception_when_filters_is_null() {
+        PriceRepositoryPort repository = mock(PriceRepositoryPort.class);
+        PriceSelectionPolicy policy = new PriceSelectionPolicy();
+        GetPriceService service = new GetPriceService(repository, policy);
+
+
+        NullPointerException ex = assertThrows(
+                NullPointerException.class,
+                () -> service.execute(null)
+        );
+
+        assertEquals(FILTER_REQUIRED, ex.getMessage());
+        verifyNoInteractions(repository);
     }
 
     private static Price price(
